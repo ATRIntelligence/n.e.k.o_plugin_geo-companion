@@ -1,0 +1,10 @@
+{
+  "plugin.name": "Neko Geo Companion",
+  "plugin.description": "Tuxun と GeoGuessr のコンパニオンプラグイン。アクティブなゲームウィンドウをキャプチャして N.E.K.O. の設定済みマルチモーダルモデルへ送信し、監査可能な多言語地理的手がかり知識ベース、出典付き検索、ラウンド証拠台帳、証拠関係グラフを提供します。",
+  "entry.geo_capture_now.name": "現在のゲーム画面を分析",
+  "entry.geo_capture_now.description": "最も一致する Tuxun または GeoGuessr ウィンドウ（バックグラウンドでも可）をキャプチャし、自動変化検出に関係なく強制的に詳細分析を行います。",
+  "entry.geo_new_round.name": "新しいラウンドを開始",
+  "entry.geo_new_round.description": "現在のラウンドの証拠を手動でクリアし、新しい Tuxun または GeoGuessr ラウンドを開始します。",
+  "entry.geo_set_capture.name": "自動キャプチャのオン/オフ",
+  "entry.geo_set_capture.description": "自動ゲームウィンドウキャプチャを明示的に有効/無効にします。デフォルトはオフです。"
+}

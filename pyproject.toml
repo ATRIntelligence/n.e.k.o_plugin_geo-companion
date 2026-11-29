@@ -1,0 +1,4 @@
+[project]
+name = "neko_geo_companion"
+version = "0.5.2"
+dependencies = []

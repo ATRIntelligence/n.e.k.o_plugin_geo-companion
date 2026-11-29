@@ -1,0 +1,473 @@
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import threading
+import time
+from pathlib import Path
+from typing import Any
+
+from plugin.sdk.plugin import (
+    NekoPluginBase,
+    Ok,
+    Err,
+    SdkError,
+    neko_plugin,
+    lifecycle,
+    timer_interval,
+    plugin_entry,
+    llm_tool,
+    tr,
+)
+
+from .capture.windows import WindowsWindowCapture, CaptureError
+from .geo_core.knowledge import KnowledgeBase
+from .geo_core.vision import build_frame_prompt
+from .geo_core.frame_tracker import FrameTracker
+from .geo_core.round_manager import RoundManager
+
+
+@neko_plugin
+class NekoGeoCompanion(NekoPluginBase):
+    """Windows-first GeoGuessr/Tuxun companion for N.E.K.O."""
+
+    def __init__(self, ctx: Any):
+        super().__init__(ctx)
+        # Keep the plugin instantiable on non-Windows hosts; the Win32 capture
+        # adapter only exists where it can actually run.
+        try:
+            self._capture: WindowsWindowCapture | None = WindowsWindowCapture()
+            self._capture_error: str | None = None
+        except RuntimeError as exc:
+            self._capture = None
+            self._capture_error = str(exc)
+        self._knowledge = KnowledgeBase(
+            self.config_dir / "knowledge",
+            fallback_root=Path(__file__).parent / "knowledge",
+        )
+        self._state_lock = threading.RLock()
+        self._last_image_hash: str | None = None
+        self._last_upload_at = 0.0
+        self._last_window_key: str | None = None
+        self._frame_tracker = FrameTracker()
+        self._last_analysis_at = 0.0
+        self._pending_scene_change = False
+        self._pending_scene_change_fallback = False
+        self._session_file = self.data_path("round_session.json")
+        self._session_file.parent.mkdir(parents=True, exist_ok=True)
+        self._session = self._load_session()
+
+    async def _geo_config(self) -> dict:
+        cfg = await self.config.dump()
+        return cfg.get("geo", {}) if isinstance(cfg, dict) else {}
+
+    def _load_session(self) -> dict:
+        if self._session_file.exists():
+            try:
+                data = json.loads(self._session_file.read_text(encoding="utf-8"))
+                if isinstance(data, dict):
+                    data.setdefault("round_id", "round-1")
+                    data.setdefault("game", "unknown")
+                    data.setdefault("evidence", [])
+                    data.setdefault("started_at", time.time())
+                    data.setdefault("game_state", "unknown")
+                    data.setdefault("pending_game_state", "")
+                    data.setdefault("pending_state_count", 0)
+                    data.setdefault("game_round_number", 0)
+                    data.setdefault("round_frames", 0)
+                    return data
+            except (OSError, json.JSONDecodeError):
+                self.logger.warning("Could not read saved round session; starting a fresh one.")
+        return {
+            "round_id": f"round-{int(time.time())}",
+            "game": "unknown",
+            "started_at": time.time(),
+            "evidence": [],
+            "game_state": "unknown",
+            "pending_game_state": "",
+            "pending_state_count": 0,
+            "game_round_number": 0,
+            "round_frames": 0,
+        }
+
+    def _save_session(self) -> None:
+        with self._state_lock:
+            tmp = self._session_file.with_suffix(".tmp")
+            tmp.write_text(
+                json.dumps(self._session, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            tmp.replace(self._session_file)
+
+    @lifecycle(id="startup")
+    async def on_startup(self, **_):
+        self._knowledge.load()
+        self.logger.info("Neko Geo Companion ready; automatic capture is disabled by default.")
+        return Ok({
+            "status": "ready",
+            "knowledge_records": self._knowledge.count,
+            "capture_enabled": False,
+        })
+
+    @lifecycle(id="shutdown")
+    async def on_shutdown(self, **_):
+        self._save_session()
+        return Ok({"status": "stopped"})
+
+    @lifecycle(id="config_change")
+    async def on_config_change(self, new_config=None, **_):
+        # Timer reads live config on each tick, so no cached config needs updating.
+        return Ok({"status": "config_refreshed"})
+
+    @timer_interval(
+        id="geo_capture_monitor",
+        seconds=5,
+        name="Geo Companion smart frame monitor",
+        auto_start=True,
+    )
+    async def monitor_game_window(self, **_):
+        """Capture cheaply and send only baseline/significant frames for vision analysis."""
+        geo = await self._geo_config()
+        if not geo.get("capture_enabled", False):
+            return Ok({"status": "capture_disabled"})
+
+        analysis_interval = max(10, int(geo.get("analysis_interval_seconds", 25)))
+        state_confirm_interval = max(8, int(geo.get("state_confirmation_interval_seconds", 10)))
+        self._frame_tracker.threshold = max(0.01, min(1.0, float(geo.get("min_scene_change", 0.18))))
+        keywords = geo.get("window_title_keywords") or ["GeoGuessr", "图寻", "Tuxun"]
+        only_foreground = bool(geo.get("capture_only_when_game_is_foreground", True))
+
+        try:
+            if self._capture is None:
+                return Ok({"status": "capture_unavailable", "reason": self._capture_error or "capture adapter unavailable"})
+            window = await asyncio.to_thread(self._capture.find_game_window, keywords, only_foreground)
+            if not window:
+                return Ok({"status": "game_window_not_found"})
+            frame = await asyncio.to_thread(self._capture.capture_via_bridge, window)
+            if not frame:
+                return Ok({"status": "capture_unavailable"})
+            image_bytes, mime = frame
+            if len(image_bytes) > int(geo.get("max_image_bytes", 8 * 1024 * 1024)):
+                self.logger.warning("Captured image exceeds configured max_image_bytes; skipped.")
+                return Ok({"status": "image_too_large"})
+
+            digest = hashlib.sha256(image_bytes).hexdigest()
+            now = time.time()
+            pending_state = bool(self._session.get("pending_game_state"))
+            state_confirmation_due = pending_state and now - self._last_analysis_at >= state_confirm_interval
+            digest_changed = digest != self._last_image_hash
+            if not digest_changed and not state_confirmation_due and not self._pending_scene_change:
+                return Ok({"status": "unchanged_frame"})
+            if digest_changed:
+                change = self._frame_tracker.update(image_bytes, digest)
+                if change["changed"]:
+                    self._pending_scene_change = True
+                    self._pending_scene_change_fallback = change["method"] == "exact_digest_fallback"
+            else:
+                change = {"changed": False, "score": 0.0, "method": "same_frame_state_confirmation"}
+            first_frame = self._last_image_hash is None
+            fallback = self._pending_scene_change_fallback or change["method"] == "exact_digest_fallback"
+            required_interval = max(analysis_interval, 60 if fallback else analysis_interval)
+            scene_analysis_due = self._pending_scene_change and now - self._last_analysis_at >= required_interval
+            if not first_frame and not state_confirmation_due and not scene_analysis_due:
+                self._last_image_hash = digest
+                return Ok({"status": "frame_observed_no_model_call", "change": change, "state": self._session.get("game_state", "unknown"), "pending_scene_analysis": self._pending_scene_change})
+
+            image_part = {"type": "image", "data": image_bytes, "mime": mime}
+            game = self._detect_game(window["title"])
+            with self._state_lock:
+                self._session["game"] = game
+                self._session["last_window_title"] = window["title"]
+                self._session["last_frame_at"] = now
+                self._session["round_frames"] = int(self._session.get("round_frames", 0)) + 1
+                prior_evidence = list(self._session.get("evidence", []))
+                round_id = str(self._session.get("round_id", "unknown"))
+                current_game_state = str(self._session.get("game_state", "unknown"))
+            prompt = build_frame_prompt(game, window["title"], prior_evidence, round_id=round_id, current_game_state=current_game_state)
+            ai_behavior = "respond" if geo.get("respond_after_capture", True) else "read"
+            result = self.push_message(
+                source="neko_geo_companion", visibility=["chat"], ai_behavior=ai_behavior,
+                parts=[{"type": "text", "text": prompt}, image_part], priority=3,
+            )
+            if not result.get("submitted"):
+                self.logger.warning("N.E.K.O. rejected captured frame: {}", result.get("reason"))
+                return Ok({"status": "message_rejected", "reason": result.get("reason")})
+
+            self._last_image_hash = digest
+            self._last_upload_at = now
+            self._last_analysis_at = now
+            self._pending_scene_change = False
+            self._pending_scene_change_fallback = False
+            self._last_window_key = str(window["hwnd"])
+            self._save_session()
+            return Ok({
+                "status": "frame_sent_to_vision", "game": game,
+                "window_title": window["title"], "change": change,
+                "round_id": round_id, "game_state": self._session.get("game_state", "unknown"),
+                "state_confirmation": state_confirmation_due,
+                "mime": mime, "bytes": len(image_bytes),
+            })
+        except CaptureError as exc:
+            self.logger.warning("Capture unavailable: {}", str(exc))
+            return Ok({"status": "capture_error", "reason": str(exc)})
+        except Exception:
+            self.logger.exception("Unexpected error in Geo Companion capture monitor")
+            return Err(SdkError("Unexpected capture monitor error"))
+
+    @staticmethod
+    def _detect_game(title: str) -> str:
+        low = title.casefold()
+        if "tuxun" in low or "图寻" in title:
+            return "tuxun"
+        if "geoguessr" in low:
+            return "geoguessr"
+        return "unknown"
+
+    @plugin_entry(
+        id="geo_capture_now",
+        name=tr("entry.geo_capture_now.name", default="Analyze current game frame"),
+        description=tr(
+            "entry.geo_capture_now.description",
+            default="Capture the focused Tuxun or GeoGuessr window and force a deep analysis, regardless of automatic change detection.",
+        ),
+    )
+    async def capture_now(self, **_):
+        geo = await self._geo_config()
+        keywords = geo.get("window_title_keywords") or ["GeoGuessr", "图寻", "Tuxun"]
+        try:
+            if self._capture is None:
+                return Err(SdkError(self._capture_error or "Window capture is only available on Windows."))
+            window = await asyncio.to_thread(self._capture.find_game_window, keywords, True)
+            if not window:
+                return Err(SdkError("No supported game window is currently focused."))
+            image_bytes, mime = await asyncio.to_thread(self._capture.capture_via_bridge, window)
+            if not image_bytes:
+                return Err(SdkError("Capture Bridge returned an empty image."))
+            if len(image_bytes) > int(geo.get("max_image_bytes", 8 * 1024 * 1024)):
+                return Err(SdkError("Captured image exceeds max_image_bytes."))
+            game = self._detect_game(window["title"])
+            image_part = {"type": "image", "data": image_bytes, "mime": mime}
+            with self._state_lock:
+                evidence = list(self._session.get("evidence", []))
+                round_id = str(self._session.get("round_id", "unknown"))
+                current_game_state = str(self._session.get("game_state", "unknown"))
+            result = self.push_message(
+                source="neko_geo_companion", visibility=["chat"], ai_behavior="respond",
+                parts=[{"type": "text", "text": build_frame_prompt(game, window["title"], evidence, round_id=round_id, current_game_state=current_game_state, force_deep_analysis=True)}, image_part],
+                priority=4,
+            )
+            if not result.get("submitted"):
+                return Err(SdkError(f"Image message was not accepted: {result.get('reason')}"))
+            digest = hashlib.sha256(image_bytes).hexdigest()
+            self._last_image_hash = digest
+            self._last_analysis_at = time.time()
+            self._pending_scene_change = False
+            self._pending_scene_change_fallback = False
+            self._frame_tracker.update(image_bytes, digest)
+            return Ok({"status": "submitted", "window": window["title"], "mode": "forced_deep_analysis"})
+        except Exception as exc:
+            return Err(SdkError(f"Capture failed: {exc}"))
+
+    @plugin_entry(
+        id="geo_new_round",
+        name=tr("entry.geo_new_round.name", default="Start a new Geo round"),
+        description=tr(
+            "entry.geo_new_round.description",
+            default="Manually clear current-round evidence and start a new Tuxun or GeoGuessr round.",
+        ),
+    )
+    async def new_round(self, game: str = "unknown", **_):
+        if game not in {"unknown", "tuxun", "geoguessr"}:
+            return Err(SdkError("game must be unknown, tuxun, or geoguessr"))
+        with self._state_lock:
+            manager = RoundManager(self._session)
+            manager.start_new_round(game=game)
+            self._session["game_state"] = "in_round"
+            self._session["pending_game_state"] = ""
+            self._session["pending_state_count"] = 0
+            self._last_image_hash = None
+            self._pending_scene_change = False
+            self._pending_scene_change_fallback = False
+            self._frame_tracker.reset()
+        self._save_session()
+        return Ok({"status": "new_round_started", "round": self._session["round_id"], "game": self._session["game"]})
+
+    @plugin_entry(
+        id="geo_set_capture",
+        name=tr("entry.geo_set_capture.name", default="Enable or disable automatic capture"),
+        description=tr(
+            "entry.geo_set_capture.description",
+            default="Explicitly enable or disable automatic game-window capture. Capture is off by default.",
+        ),
+    )
+    async def set_capture(self, enabled: bool, **_):
+        # ctx.update_own_config is the host's profile-less config write path
+        # (deep-merged into the effective config and persisted).
+        result = await self.ctx.update_own_config(
+            {"geo": {"capture_enabled": bool(enabled)}}, timeout=10.0
+        )
+        if isinstance(result, dict) and result.get("success") is False:
+            return Err(SdkError(f"Config update was not persisted: {result.get('message', 'unknown')}"))
+        return Ok({
+            "capture_enabled": bool(enabled),
+            "message": "Automatic capture enabled." if enabled else "Automatic capture paused.",
+        })
+
+    @llm_tool(
+        name="search_geo_clues",
+        description="Search the local geographic clue knowledge base for visual clues such as road markings, bollards, signs, utility poles, architecture, vegetation, terrain, or Street View camera metadata.",
+        parameters={
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "Describe the visible clue or feature to search."},
+                "category": {"type": "string", "description": "Optional category such as road, signage, infrastructure, architecture, vegetation, terrain, camera_meta."},
+                "country": {"type": "string", "description": "Optional ISO country code to filter results."},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 10},
+            },
+            "required": ["query"],
+        },
+    )
+    async def search_geo_clues(
+        self, *, query: str, category: str = "", country: str = "", limit: int = 5
+    ):
+        results = self._knowledge.search(
+            query=query,
+            category=category,
+            country=country,
+            limit=max(1, min(10, int(limit))),
+        )
+        return {"query": query, "count": len(results), "results": results}
+
+    @llm_tool(
+        name="update_game_state",
+        description="Report the visually identified game UI state. The plugin confirms transitions across multiple observations and manages round lifecycle; UNKNOWN never clears memory.",
+        parameters={
+            "type": "object",
+            "properties": {
+                "state": {"type": "string", "enum": ["lobby", "in_round", "round_result", "unknown"]},
+                "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+                "game": {"type": "string", "enum": ["unknown", "tuxun", "geoguessr"]},
+                "reason": {"type": "string"},
+            },
+            "required": ["state", "confidence", "reason"],
+        },
+    )
+    async def update_game_state(self, *, state: str, confidence: float, reason: str, game: str = "unknown"):
+        with self._state_lock:
+            manager = RoundManager(self._session)
+            result = manager.observe(state, confidence, game, reason)
+        self._save_session()
+        return {**result, "round_id": self._session.get("round_id"), "game_state": self._session.get("game_state", "unknown")}
+
+    @llm_tool(
+        name="record_geo_clue",
+        description="Record one observed clue and the model's reasoning in the current round. Confidence is a subjective strength estimate, not a calibrated probability.",
+        parameters={
+            "type": "object",
+            "properties": {
+                "clue": {"type": "string"},
+                "category": {"type": "string"},
+                "reason": {"type": "string"},
+                "candidate_country": {"type": "string"},
+                "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+                "stance": {
+                    "type": "string",
+                    "enum": ["supports", "opposes", "neutral"],
+                    "description": "Whether this clue supports, opposes, or is neutral toward the candidate country."
+                },
+            },
+            "required": ["clue", "category", "reason"],
+        },
+    )
+    async def record_geo_clue(
+        self,
+        *,
+        clue: str,
+        category: str,
+        reason: str,
+        candidate_country: str = "",
+        confidence: float = 0.5,
+        stance: str = "supports",
+    ):
+        record = {
+            "clue": clue[:500],
+            "category": category[:80],
+            "reason": reason[:1000],
+            "candidate_country": candidate_country[:80],
+            "confidence": max(0.0, min(1.0, float(confidence))),
+            "stance": stance if stance in {"supports", "opposes", "neutral"} else "neutral",
+            "recorded_at": time.time(),
+        }
+        with self._state_lock:
+            if self._session.get("game_state", "unknown") != "in_round":
+                return {"success": False, "reason": "no_confirmed_active_round", "game_state": self._session.get("game_state", "unknown")}
+            self._session.setdefault("evidence", []).append(record)
+        self._save_session()
+        return {"success": True, "round_id": self._session["round_id"], "record": record}
+
+    @llm_tool(
+        name="get_round_evidence",
+        description="Get the current round's accumulated visual clues and candidate countries.",
+        parameters={
+            "type": "object",
+            "properties": {},
+            "required": [],
+        },
+    )
+    async def get_round_evidence(self):
+        with self._state_lock:
+            evidence = list(self._session.get("evidence", []))
+            return {
+                "round_id": self._session.get("round_id"),
+                "game": self._session.get("game", "unknown"),
+                "game_state": self._session.get("game_state", "unknown"),
+                "game_round_number": self._session.get("game_round_number", 0),
+                "evidence_count": len(evidence),
+                "evidence": evidence,
+            }
+
+    @llm_tool(
+        name="compare_geo_candidates",
+        description="Compare candidate countries or regions against recorded clues. Treat this as a transparent heuristic, not a statistically calibrated location probability.",
+        parameters={
+            "type": "object",
+            "properties": {
+                "candidates": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "minItems": 2,
+                    "maxItems": 8,
+                }
+            },
+            "required": ["candidates"],
+        },
+    )
+    async def compare_geo_candidates(self, *, candidates: list[str]):
+        with self._state_lock:
+            evidence = list(self._session.get("evidence", []))
+        rows = []
+        for candidate in candidates[:8]:
+            key = candidate.casefold()
+            relevant = [
+                item for item in evidence
+                if item.get("candidate_country", "").casefold() == key
+            ]
+            supporting = [item for item in relevant if item.get("stance", "supports") == "supports"]
+            opposing = [item for item in relevant if item.get("stance") == "opposes"]
+            neutral = [item for item in relevant if item.get("stance") == "neutral"]
+            support_weight = round(sum(float(x.get("confidence", 0.5)) for x in supporting), 3)
+            oppose_weight = round(sum(float(x.get("confidence", 0.5)) for x in opposing), 3)
+            rows.append({
+                "candidate": candidate,
+                "supporting_clues": len(supporting),
+                "opposing_clues": len(opposing),
+                "neutral_clues": len(neutral),
+                "support_weight_sum": support_weight,
+                "oppose_weight_sum": oppose_weight,
+                "supporting_evidence": supporting,
+                "opposing_evidence": opposing,
+                "neutral_evidence": neutral,
+                "note": "Weighted sums are bookkeeping aids, not calibrated probabilities or a final location score.",
+            })
+        return {"comparison": rows}

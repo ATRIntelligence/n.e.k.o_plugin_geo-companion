@@ -1,0 +1,10 @@
+{
+  "plugin.name": "Neko Geo Companion",
+  "plugin.description": "Um companheiro para Tuxun e GeoGuessr: captura a janela ativa do jogo, envia os quadros para o modelo multimodal configurado no N.E.K.O. e oferece uma base de conhecimento de pistas geográficas multilíngue e auditável, busca com fontes, um registro de evidências por rodada e um grafo de relações entre evidências.",
+  "entry.geo_capture_now.name": "Analisar o quadro atual do jogo",
+  "entry.geo_capture_now.description": "Captura a janela do Tuxun ou GeoGuessr mais correspondente (mesmo em segundo plano) e força uma análise profunda, independentemente da detecção automática de mudanças.",
+  "entry.geo_new_round.name": "Iniciar uma nova rodada",
+  "entry.geo_new_round.description": "Limpa manualmente as evidências da rodada atual e inicia uma nova rodada de Tuxun ou GeoGuessr.",
+  "entry.geo_set_capture.name": "Ativar ou desativar captura automática",
+  "entry.geo_set_capture.description": "Ativa ou desativa explicitamente a captura automática da janela do jogo. Por padrão, está desativada."
+}

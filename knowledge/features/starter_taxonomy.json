@@ -1,0 +1,272 @@
+[
+  {
+    "id": "taxonomy_road",
+    "category": "road",
+    "feature": "road surface and markings",
+    "description": "Observe lane-line color, edge lines, center markings, road surface, curb design, and intersection paint. Do not infer a country from one generic marking alone.",
+    "visual_indicators": [
+      "lane markings",
+      "center line",
+      "edge line",
+      "curb",
+      "intersection",
+      "asphalt"
+    ],
+    "tags": [
+      "道路",
+      "标线",
+      "路面",
+      "车道线"
+    ],
+    "reliability": "methodology",
+    "source": {
+      "name": "Neko Geo Companion starter taxonomy",
+      "url": "",
+      "license": "project-authored",
+      "source_type": "project_authored",
+      "accessed_at": "2026-11-20"
+    },
+    "scope": "global",
+    "strength": "methodology",
+    "review_status": "methodology",
+    "counterexamples": [
+      "不同国家可能采用相似的标线规范；道路类型、年代、翻修情况和临时施工会改变外观。"
+    ]
+  },
+  {
+    "id": "taxonomy_signage",
+    "category": "signage",
+    "feature": "traffic and direction signs",
+    "description": "Read sign text and compare shape, typography, color, mounting, language, and route-number conventions. Record exact visible text separately from interpretation.",
+    "visual_indicators": [
+      "sign shape",
+      "typography",
+      "language",
+      "color",
+      "route number",
+      "mounting"
+    ],
+    "tags": [
+      "路牌",
+      "交通标志",
+      "字体",
+      "语言"
+    ],
+    "reliability": "methodology",
+    "source": {
+      "name": "Neko Geo Companion starter taxonomy",
+      "url": "",
+      "license": "project-authored",
+      "source_type": "project_authored",
+      "accessed_at": "2026-11-20"
+    },
+    "scope": "global",
+    "strength": "methodology",
+    "review_status": "methodology",
+    "counterexamples": [
+      "旅游区、边境地区和多语言城市可能出现多种语言；单个商店招牌不能代表当地官方标志体系。"
+    ]
+  },
+  {
+    "id": "taxonomy_bollards",
+    "category": "infrastructure",
+    "feature": "bollards and roadside posts",
+    "description": "Compare shape, reflector placement, color bands, cap, spacing, and roadside context. Similar designs can occur in multiple countries.",
+    "visual_indicators": [
+      "bollard",
+      "reflector",
+      "roadside post",
+      "guardrail"
+    ],
+    "tags": [
+      "路桩",
+      "反光柱",
+      "护栏",
+      "道路设施"
+    ],
+    "reliability": "methodology",
+    "source": {
+      "name": "Neko Geo Companion starter taxonomy",
+      "url": "",
+      "license": "project-authored",
+      "source_type": "project_authored",
+      "accessed_at": "2026-11-20"
+    },
+    "scope": "global",
+    "strength": "methodology",
+    "review_status": "methodology",
+    "counterexamples": [
+      "相同供应商的设施可能跨国销售；维护、年代与道路等级会造成同一国家内部差异。"
+    ]
+  },
+  {
+    "id": "taxonomy_utility",
+    "category": "infrastructure",
+    "feature": "utility poles and wiring",
+    "description": "Inspect pole material, crossarms, insulators, transformer placement, cable density, and whether utilities are overhead or underground.",
+    "visual_indicators": [
+      "utility pole",
+      "power line",
+      "transformer",
+      "crossarm",
+      "insulator"
+    ],
+    "tags": [
+      "电线杆",
+      "电线",
+      "变压器",
+      "电力设施"
+    ],
+    "reliability": "methodology",
+    "source": {
+      "name": "Neko Geo Companion starter taxonomy",
+      "url": "",
+      "license": "project-authored",
+      "source_type": "project_authored",
+      "accessed_at": "2026-11-20"
+    },
+    "scope": "global",
+    "strength": "methodology",
+    "review_status": "methodology",
+    "counterexamples": [
+      "电力设施可能沿用殖民时期或跨境工程标准；不同电压等级和乡村/城市环境也会造成差异。"
+    ]
+  },
+  {
+    "id": "taxonomy_architecture",
+    "category": "architecture",
+    "feature": "building materials and roof forms",
+    "description": "Describe roof pitch, facade material, window proportions, balconies, shutters, fences, and building setback. Avoid assigning a national style without corroboration.",
+    "visual_indicators": [
+      "roof",
+      "facade",
+      "window",
+      "balcony",
+      "shutter",
+      "fence"
+    ],
+    "tags": [
+      "建筑",
+      "屋顶",
+      "外墙",
+      "窗户",
+      "阳台"
+    ],
+    "reliability": "methodology",
+    "source": {
+      "name": "Neko Geo Companion starter taxonomy",
+      "url": "",
+      "license": "project-authored",
+      "source_type": "project_authored",
+      "accessed_at": "2026-11-20"
+    },
+    "scope": "global",
+    "strength": "methodology",
+    "review_status": "methodology",
+    "counterexamples": [
+      "建筑风格跨越国界且会被仿建；新旧城区、材料供应和气候适应会造成混合风格。"
+    ]
+  },
+  {
+    "id": "taxonomy_vegetation",
+    "category": "vegetation",
+    "feature": "vegetation and climate clues",
+    "description": "Identify plant types only when visually distinctive. Combine vegetation with elevation, season, soil, and surrounding land use.",
+    "visual_indicators": [
+      "tree canopy",
+      "palm",
+      "conifer",
+      "deciduous",
+      "crop",
+      "soil"
+    ],
+    "tags": [
+      "植被",
+      "树木",
+      "气候",
+      "土壤"
+    ],
+    "reliability": "methodology",
+    "source": {
+      "name": "Neko Geo Companion starter taxonomy",
+      "url": "",
+      "license": "project-authored",
+      "source_type": "project_authored",
+      "accessed_at": "2026-11-20"
+    },
+    "scope": "global",
+    "strength": "methodology",
+    "review_status": "methodology",
+    "counterexamples": [
+      "许多植物被广泛引种；季节、海拔、灌溉和街景拍摄月份会影响外观。"
+    ]
+  },
+  {
+    "id": "taxonomy_terrain",
+    "category": "terrain",
+    "feature": "terrain and landscape",
+    "description": "Record visible mountain profile, valley orientation, coastline, slope, horizon, and elevation clues. Treat distant silhouettes cautiously.",
+    "visual_indicators": [
+      "mountain",
+      "valley",
+      "coastline",
+      "slope",
+      "horizon",
+      "elevation"
+    ],
+    "tags": [
+      "山脉",
+      "地形",
+      "海岸",
+      "山谷",
+      "海拔"
+    ],
+    "reliability": "methodology",
+    "source": {
+      "name": "Neko Geo Companion starter taxonomy",
+      "url": "",
+      "license": "project-authored",
+      "source_type": "project_authored",
+      "accessed_at": "2026-11-20"
+    },
+    "scope": "global",
+    "strength": "methodology",
+    "review_status": "methodology",
+    "counterexamples": [
+      "相似的山形、海岸和谷地可能出现在远距离地区；广角畸变、镜头俯仰和拼接会改变轮廓。"
+    ]
+  },
+  {
+    "id": "taxonomy_camera",
+    "category": "camera_meta",
+    "feature": "street-level imagery capture metadata",
+    "description": "Look for visible vehicle roof, camera rig, image stitching, blur, and generation-specific artifacts. Only use when the game actually shows such imagery.",
+    "visual_indicators": [
+      "camera car",
+      "camera rig",
+      "stitching",
+      "blur",
+      "roof rack"
+    ],
+    "tags": [
+      "街景车辆",
+      "相机",
+      "摄像头",
+      "街景世代"
+    ],
+    "reliability": "methodology",
+    "source": {
+      "name": "Neko Geo Companion starter taxonomy",
+      "url": "",
+      "license": "project-authored",
+      "source_type": "project_authored",
+      "accessed_at": "2026-11-20"
+    },
+    "scope": "global",
+    "strength": "methodology",
+    "review_status": "methodology",
+    "counterexamples": [
+      "相机车顶、模糊和拼接特征取决于街景供应商与采集年代，不一定对应唯一国家。"
+    ]
+  }
+]

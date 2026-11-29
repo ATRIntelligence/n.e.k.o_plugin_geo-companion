@@ -1,0 +1,10 @@
+{
+  "plugin.name": "Neko Geo Companion",
+  "plugin.description": "Tuxun과 GeoGuessr 컴패니언 플러그인. 활성 게임 창을 캡처해 N.E.K.O.에 설정된 멀티모달 모델로 보내고, 감사 가능한 다국어 지리 단서 지식베이스, 출처 기반 검색, 라운드 증거 원장 및 증거 관계 그래프를 제공합니다.",
+  "entry.geo_capture_now.name": "현재 게임 화면 분석",
+  "entry.geo_capture_now.description": "가장 일치하는 Tuxun 또는 GeoGuessr 창(백그라운드에 있어도 가능)을 캡처하고 자동 변화 감지와 무관하게 강제 심층 분석을 수행합니다.",
+  "entry.geo_new_round.name": "새 라운드 시작",
+  "entry.geo_new_round.description": "현재 라운드의 증거를 수동으로 지우고 새 Tuxun 또는 GeoGuessr 라운드를 시작합니다.",
+  "entry.geo_set_capture.name": "자동 캡처 켜기/끄기",
+  "entry.geo_set_capture.description": "자동 게임 창 캡처를 명시적으로 활성화하거나 비활성화합니다. 기본값은 꺼짐입니다."
+}

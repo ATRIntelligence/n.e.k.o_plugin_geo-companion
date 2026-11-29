@@ -1,0 +1,20 @@
+[geo]
+# Privacy: keep disabled until the player explicitly enables capture.
+capture_enabled = false
+
+# Capture only the foreground game window by default.
+capture_only_when_game_is_foreground = true
+
+# The monitor captures every 5 seconds; model analysis is rate-limited separately.
+analysis_interval_seconds = 25
+state_confirmation_interval_seconds = 10
+min_scene_change = 0.18
+
+window_title_keywords = ["GeoGuessr", "图寻", "Tuxun"]
+
+# Significant scene changes trigger model analysis; ordinary camera motion is filtered locally.
+# Manual geo_capture_now always forces a deep analysis.
+respond_after_capture = true
+
+max_image_bytes = 8388608
+save_screenshots = false

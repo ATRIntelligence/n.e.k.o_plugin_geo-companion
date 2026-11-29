@@ -1,0 +1,28 @@
+{
+  "schema_version": "geo-sleuth-compare-1.0",
+  "description": "Comparison knowledge corpus paraphrased from Oldcircle/geo-sleuth global clue reference. Not an official-fact corpus.",
+  "categories": [
+    "architecture",
+    "infrastructure",
+    "road",
+    "signage",
+    "transport",
+    "vehicle"
+  ],
+  "global_files": [
+    "global/geo_sleuth_clues.json",
+    "features/starter_taxonomy.json"
+  ],
+  "country_files": {},
+  "corpus_policy": {
+    "community_reference": "Preserve the source project’s clue strength and counterexamples; do not silently promote to verified.",
+    "ranking": "Strength is a source-authored clue classification, not a probability. Search rank is lexical relevance only.",
+    "country_filter": "Only global clues are included in this comparison build; region packs are not imported.",
+    "provenance": "Each imported clue points to the exact geo-sleuth reference path and repository URL."
+  },
+  "notes": [
+    "This is a distinct comparison variant, not a replacement for 0.4.0.",
+    "The complete geo-sleuth toolchain is not imported: its photo EXIF/OCR/reverse-image/OSM/terrain workflows are outside this local clue-search module.",
+    "Dataset is paraphrased and attributed; upstream source and data licences must be checked independently before redistribution."
+  ]
+}

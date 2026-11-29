@@ -1,0 +1,148 @@
+from __future__ import annotations
+
+import base64
+import ctypes
+import json
+import urllib.error
+import urllib.request
+from ctypes import wintypes
+from dataclasses import dataclass
+
+
+class CaptureError(RuntimeError):
+    pass
+
+
+@dataclass
+class GameWindow:
+    hwnd: int
+    pid: int
+    title: str
+
+
+class WindowsWindowCapture:
+    """Enumerate game windows with Win32 and capture them through N.E.K.O.'s local bridge."""
+
+    BASE_URL = "http://127.0.0.1:48911"
+
+    def __init__(self, base_url: str | None = None):
+        self.base_url = (base_url or self.BASE_URL).rstrip("/")
+        if not hasattr(ctypes, "windll"):
+            raise RuntimeError("WindowsWindowCapture can only run on Windows.")
+        self.user32 = ctypes.windll.user32
+        # HWND is pointer-sized on 64-bit Windows; set the return type explicitly
+        # to prevent ctypes' default 32-bit integer truncation.
+        self.user32.GetForegroundWindow.restype = wintypes.HWND
+
+    def find_game_window(
+        self,
+        title_keywords: list[str],
+        foreground_only: bool = True,
+    ) -> dict | None:
+        matches: list[dict] = []
+        foreground = int(self.user32.GetForegroundWindow()) if foreground_only else 0
+
+        enum_callback_type = ctypes.WINFUNCTYPE(
+            wintypes.BOOL, wintypes.HWND, wintypes.LPARAM
+        )
+
+        def callback(hwnd, _lparam):
+            if not self.user32.IsWindowVisible(hwnd):
+                return True
+            if self.user32.IsIconic(hwnd):
+                return True
+            hwnd_int = int(hwnd)
+            if foreground_only and hwnd_int != foreground:
+                return True
+
+            length = self.user32.GetWindowTextLengthW(hwnd)
+            if length <= 0:
+                return True
+            title_buf = ctypes.create_unicode_buffer(length + 1)
+            self.user32.GetWindowTextW(hwnd, title_buf, length + 1)
+            title = title_buf.value.strip()
+            if not title:
+                return True
+
+            lowered = title.casefold()
+            if not any(str(k).casefold() in lowered for k in title_keywords if k):
+                return True
+
+            pid = wintypes.DWORD(0)
+            self.user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+            matches.append({
+                "hwnd": hwnd_int,
+                "pid": int(pid.value),
+                "title": title,
+            })
+            return True
+
+        callback_ref = enum_callback_type(callback)
+        if not self.user32.EnumWindows(callback_ref, 0):
+            raise CaptureError("EnumWindows failed.")
+        if not matches:
+            return None
+        # Foreground-only mode can only produce one match. Otherwise prefer the first match.
+        return matches[0]
+
+    def capture_via_bridge(self, window: dict) -> tuple[bytes, str]:
+        """The official bridge accepts a native HWND as target_id and returns a data URL."""
+        try:
+            with urllib.request.urlopen(
+                self.base_url + "/api/capture/health", timeout=4
+            ) as response:
+                health = json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            if exc.code == 503:
+                raise CaptureError("No N.E.K.O. Electron renderer is connected to Capture Bridge.") from exc
+            raise CaptureError(f"Capture Bridge health check failed: HTTP {exc.code}") from exc
+        except (OSError, json.JSONDecodeError) as exc:
+            raise CaptureError(f"Cannot reach N.E.K.O. Capture Bridge: {exc}") from exc
+
+        if not health.get("available", False):
+            raise CaptureError("Capture Bridge is unavailable; open the N.E.K.O. desktop renderer.")
+
+        payload = json.dumps({
+            "target_id": int(window["hwnd"]),
+            "pid": int(window["pid"]),
+            "title": str(window["title"])[:512],
+        }).encode("utf-8")
+
+        request = urllib.request.Request(
+            self.base_url + "/api/capture/screenshot",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=35) as response:
+                result = json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            detail = ""
+            try:
+                detail = exc.read().decode("utf-8", errors="replace")[:300]
+            except Exception:
+                pass
+            raise CaptureError(f"Screenshot request failed: HTTP {exc.code} {detail}") from exc
+        except (OSError, json.JSONDecodeError) as exc:
+            raise CaptureError(f"Screenshot request failed: {exc}") from exc
+
+        if not result.get("success"):
+            raise CaptureError(f"Capture Bridge returned an unsuccessful result: {result.get('error', 'unknown_error')}")
+
+        data_url = result.get("image", "")
+        if not isinstance(data_url, str) or "," not in data_url:
+            raise CaptureError("Capture Bridge response did not contain a valid image data URL.")
+
+        header, encoded = data_url.split(",", 1)
+        mime = header.removeprefix("data:").split(";", 1)[0] or "image/jpeg"
+        try:
+            image_bytes = base64.b64decode(encoded, validate=True)
+        except Exception as exc:
+            raise CaptureError("Capture Bridge returned invalid base64 image data.") from exc
+
+        if not image_bytes:
+            raise CaptureError("Capture Bridge returned an empty image.")
+        if mime not in {"image/jpeg", "image/png", "image/webp"}:
+            raise CaptureError(f"Unsupported screenshot MIME type: {mime}")
+        return image_bytes, mime

@@ -1,0 +1,8 @@
+version = 1
+revision = 3
+requires-python = ">=3.13"
+
+[[package]]
+name = "neko-geo-companion"
+version = "0.5.2"
+source = { virtual = "." }

@@ -1,0 +1,10 @@
+{
+  "plugin.name": "Neko Geo Companion",
+  "plugin.description": "Un compañero para Tuxun y GeoGuessr: captura la ventana activa del juego, envía los fotogramas al modelo multimodal configurado en N.E.K.O. y ofrece una base de conocimiento de pistas geográficas multilingüe y auditable, búsqueda con fuentes, un registro de evidencias por ronda y un grafo de relaciones entre evidencias.",
+  "entry.geo_capture_now.name": "Analizar el fotograma actual del juego",
+  "entry.geo_capture_now.description": "Captura la ventana de Tuxun o GeoGuessr que mejor coincida (aunque esté en segundo plano) y fuerza un análisis profundo, sin depender de la detección automática de cambios.",
+  "entry.geo_new_round.name": "Iniciar una nueva ronda",
+  "entry.geo_new_round.description": "Borra manualmente las evidencias de la ronda actual e inicia una nueva ronda de Tuxun o GeoGuessr.",
+  "entry.geo_set_capture.name": "Activar o desactivar la captura automática",
+  "entry.geo_set_capture.description": "Activa o desactiva explícitamente la captura automática de la ventana del juego. Está desactivada de forma predeterminada."
+}

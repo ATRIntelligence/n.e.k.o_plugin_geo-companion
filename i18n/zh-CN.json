@@ -1,0 +1,10 @@
+{
+  "plugin.name": "Neko Geo Companion",
+  "plugin.description": "图寻与 GeoGuessr 陪伴插件：捕获当前游戏窗口画面，交给 N.E.K.O. 已配置的多模态模型分析，并提供可审计的多语言地理线索知识库、带来源检索、回合证据账本与证据关联网络。",
+  "entry.geo_capture_now.name": "分析当前游戏画面",
+  "entry.geo_capture_now.description": "捕获最匹配的图寻或 GeoGuessr 窗口（即使它处于后台）并强制进行一次深度分析，不受自动变化检测限制。",
+  "entry.geo_new_round.name": "开始新回合",
+  "entry.geo_new_round.description": "手动清空当前回合已记录的线索，开始新的图寻或 GeoGuessr 回合。",
+  "entry.geo_set_capture.name": "开启或关闭自动捕获",
+  "entry.geo_set_capture.description": "显式开启或关闭自动游戏窗口捕获。默认关闭。"
+}

@@ -1,0 +1,519 @@
+[
+  {
+    "id": "gs_driving_side",
+    "scope": "global",
+    "category": "road",
+    "feature": "驾驶座与道路通行方向",
+    "description": "观察驾驶座位于车辆哪侧、车辆沿道路哪侧行驶，以及路边停车车辆朝向。右侧通行可排除一批典型左侧通行国家，反之亦然。",
+    "strength": "strong",
+    "reliability": "strong",
+    "review_status": "community_reference",
+    "source": {
+      "name": "Oldcircle/geo-sleuth — references/clues/global.md",
+      "url": "https://github.com/Oldcircle/geo-sleuth/blob/main/skills/geo-sleuth/references/clues/global.md",
+      "license": "MIT (repository); clue summaries paraphrased with attribution. Any separately sourced datasets retain their own licences.",
+      "source_type": "community_reference",
+      "repository": "https://github.com/Oldcircle/geo-sleuth",
+      "retrieved": "2026-11-20"
+    },
+    "counterexamples": [
+      "进口左舵车可能出现在左侧通行地区",
+      "画面可能被镜像；先检查文字是否反转"
+    ],
+    "conditions": [
+      "镜像检查后再使用；适合作为大范围排除线索，不直接确定国家。"
+    ],
+    "tags": [
+      "driving side",
+      "driver seat",
+      "traffic side",
+      "靠左通行",
+      "靠右通行"
+    ],
+    "aliases": [
+      "driving side",
+      "driver seat",
+      "traffic side",
+      "靠左通行",
+      "靠右通行"
+    ],
+    "visual_indicators": [
+      "driving side",
+      "driver seat",
+      "traffic side",
+      "靠左通行",
+      "靠右通行"
+    ],
+    "method": "geo-sleuth global clue framework; translated and paraphrased for Neko Geo Companion",
+    "geo_sleuth_ref": "skills/geo-sleuth/references/clues/global.md"
+  },
+  {
+    "id": "gs_plate_aspect",
+    "scope": "global",
+    "category": "vehicle",
+    "feature": "车牌长宽比例",
+    "description": "无需读出字符，先观察车牌整体形状；长窄条、接近 2:1 的矩形等形态可帮助缩小区域。",
+    "strength": "medium",
+    "reliability": "medium",
+    "review_status": "community_reference",
+    "source": {
+      "name": "Oldcircle/geo-sleuth — references/clues/global.md",
+      "url": "https://github.com/Oldcircle/geo-sleuth/blob/main/skills/geo-sleuth/references/clues/global.md",
+      "license": "MIT (repository); clue summaries paraphrased with attribution. Any separately sourced datasets retain their own licences.",
+      "source_type": "community_reference",
+      "repository": "https://github.com/Oldcircle/geo-sleuth",
+      "retrieved": "2026-11-20"
+    },
+    "counterexamples": [
+      "日本车牌也可能接近 2:1",
+      "欧洲部分车辆使用方形车牌",
+      "摩托车牌通常更接近方形"
+    ],
+    "conditions": [
+      "结合驾驶座方向、底色和图案，不单独判国。"
+    ],
+    "tags": [
+      "plate shape",
+      "license plate ratio",
+      "车牌形状",
+      "车牌比例"
+    ],
+    "aliases": [
+      "plate shape",
+      "license plate ratio",
+      "车牌形状",
+      "车牌比例"
+    ],
+    "visual_indicators": [
+      "plate shape",
+      "license plate ratio",
+      "车牌形状",
+      "车牌比例"
+    ],
+    "method": "geo-sleuth global clue framework; translated and paraphrased for Neko Geo Companion",
+    "geo_sleuth_ref": "skills/geo-sleuth/references/clues/global.md"
+  },
+  {
+    "id": "gs_plate_graphics",
+    "scope": "global",
+    "category": "vehicle",
+    "feature": "车牌底色与图案",
+    "description": "观察车牌底色、色带、边框、中央徽记或州省旗帜；部分联邦制国家可进一步缩小到州或省。",
+    "strength": "medium",
+    "reliability": "medium",
+    "review_status": "community_reference",
+    "source": {
+      "name": "Oldcircle/geo-sleuth — references/clues/global.md",
+      "url": "https://github.com/Oldcircle/geo-sleuth/blob/main/skills/geo-sleuth/references/clues/global.md",
+      "license": "MIT (repository); clue summaries paraphrased with attribution. Any separately sourced datasets retain their own licences.",
+      "source_type": "community_reference",
+      "repository": "https://github.com/Oldcircle/geo-sleuth",
+      "retrieved": "2026-11-20"
+    },
+    "counterexamples": [
+      "跨州/省车辆常见，尤其货运走廊和边境城市",
+      "新旧车牌格式可能并存",
+      "强光会让浅色图案消失"
+    ],
+    "conditions": [
+      "尽量读出文字；注意拍摄年代和车辆来源。"
+    ],
+    "tags": [
+      "plate background",
+      "state plate",
+      "province plate",
+      "车牌底色",
+      "州牌"
+    ],
+    "aliases": [
+      "plate background",
+      "state plate",
+      "province plate",
+      "车牌底色",
+      "州牌"
+    ],
+    "visual_indicators": [
+      "plate background",
+      "state plate",
+      "province plate",
+      "车牌底色",
+      "州牌"
+    ],
+    "method": "geo-sleuth global clue framework; translated and paraphrased for Neko Geo Companion",
+    "geo_sleuth_ref": "skills/geo-sleuth/references/clues/global.md"
+  },
+  {
+    "id": "gs_bilingual_signs",
+    "scope": "global",
+    "category": "signage",
+    "feature": "官方双语或多语标志",
+    "description": "同一块官方道路标志或街名牌上出现内容对应的两种语言，可指向具有官方多语制度的行政区域。",
+    "strength": "strong",
+    "reliability": "strong",
+    "review_status": "community_reference",
+    "source": {
+      "name": "Oldcircle/geo-sleuth — references/clues/global.md",
+      "url": "https://github.com/Oldcircle/geo-sleuth/blob/main/skills/geo-sleuth/references/clues/global.md",
+      "license": "MIT (repository); clue summaries paraphrased with attribution. Any separately sourced datasets retain their own licences.",
+      "source_type": "community_reference",
+      "repository": "https://github.com/Oldcircle/geo-sleuth",
+      "retrieved": "2026-11-20"
+    },
+    "counterexamples": [
+      "私人商店双语招牌不等同于官方双语标志",
+      "旅游区外语标志可能只是面向游客"
+    ],
+    "conditions": [
+      "确认是官方设施且两种语言表达同一内容。"
+    ],
+    "tags": [
+      "bilingual sign",
+      "multilingual sign",
+      "双语路牌",
+      "多语标志"
+    ],
+    "aliases": [
+      "bilingual sign",
+      "multilingual sign",
+      "双语路牌",
+      "多语标志"
+    ],
+    "visual_indicators": [
+      "bilingual sign",
+      "multilingual sign",
+      "双语路牌",
+      "多语标志"
+    ],
+    "method": "geo-sleuth global clue framework; translated and paraphrased for Neko Geo Companion",
+    "geo_sleuth_ref": "skills/geo-sleuth/references/clues/global.md"
+  },
+  {
+    "id": "gs_chinese_script",
+    "scope": "global",
+    "category": "signage",
+    "feature": "简体与繁体中文的官方标识差异",
+    "description": "在官方路牌、街名牌和公告上观察多个具有简繁差异的字；持续使用简体或繁体可缩小候选区域。",
+    "strength": "medium",
+    "reliability": "medium",
+    "review_status": "community_reference",
+    "source": {
+      "name": "Oldcircle/geo-sleuth — references/clues/global.md",
+      "url": "https://github.com/Oldcircle/geo-sleuth/blob/main/skills/geo-sleuth/references/clues/global.md",
+      "license": "MIT (repository); clue summaries paraphrased with attribution. Any separately sourced datasets retain their own licences.",
+      "source_type": "community_reference",
+      "repository": "https://github.com/Oldcircle/geo-sleuth",
+      "retrieved": "2026-11-20"
+    },
+    "counterexamples": [
+      "马来西亚及海外唐人街可能混用",
+      "日本汉字保留部分繁体字形，出现假名则应优先考虑日文",
+      "商店招牌不代表官方用字"
+    ],
+    "conditions": [
+      "只统计多个官方标识；共享字形不能提供有效信息。"
+    ],
+    "tags": [
+      "simplified chinese",
+      "traditional chinese",
+      "简体中文",
+      "繁体中文",
+      "汉字"
+    ],
+    "aliases": [
+      "simplified chinese",
+      "traditional chinese",
+      "简体中文",
+      "繁体中文",
+      "汉字"
+    ],
+    "visual_indicators": [
+      "simplified chinese",
+      "traditional chinese",
+      "简体中文",
+      "繁体中文",
+      "汉字"
+    ],
+    "method": "geo-sleuth global clue framework; translated and paraphrased for Neko Geo Companion",
+    "geo_sleuth_ref": "skills/geo-sleuth/references/clues/global.md"
+  },
+  {
+    "id": "gs_bus_operator",
+    "scope": "global",
+    "category": "transport",
+    "feature": "公交运营商缩写与线路号",
+    "description": "观察公交车前后部的运营商缩写和线路号；线路号可用于沿线路走廊进一步定位城市区域。",
+    "strength": "strong",
+    "reliability": "strong",
+    "review_status": "community_reference",
+    "source": {
+      "name": "Oldcircle/geo-sleuth — references/clues/global.md",
+      "url": "https://github.com/Oldcircle/geo-sleuth/blob/main/skills/geo-sleuth/references/clues/global.md",
+      "license": "MIT (repository); clue summaries paraphrased with attribution. Any separately sourced datasets retain their own licences.",
+      "source_type": "community_reference",
+      "repository": "https://github.com/Oldcircle/geo-sleuth",
+      "retrieved": "2026-11-20"
+    },
+    "counterexamples": [
+      "二手进口公交车可能保留原产地文字",
+      "线路编号可能发生变化"
+    ],
+    "conditions": [
+      "先确认车辆是否为本地运营，再结合线路资料。"
+    ],
+    "tags": [
+      "bus operator",
+      "route number",
+      "公交线路",
+      "公交运营商"
+    ],
+    "aliases": [
+      "bus operator",
+      "route number",
+      "公交线路",
+      "公交运营商"
+    ],
+    "visual_indicators": [
+      "bus operator",
+      "route number",
+      "公交线路",
+      "公交运营商"
+    ],
+    "method": "geo-sleuth global clue framework; translated and paraphrased for Neko Geo Companion",
+    "geo_sleuth_ref": "skills/geo-sleuth/references/clues/global.md"
+  },
+  {
+    "id": "gs_roof_statistics",
+    "scope": "global",
+    "category": "architecture",
+    "feature": "区域屋顶颜色分布",
+    "description": "在远景或卫星图中观察一个区域内屋顶颜色的整体统计倾向，例如红色陶瓦与灰色坡屋顶的比例。",
+    "strength": "weak",
+    "reliability": "weak",
+    "review_status": "community_reference",
+    "source": {
+      "name": "Oldcircle/geo-sleuth — references/clues/global.md",
+      "url": "https://github.com/Oldcircle/geo-sleuth/blob/main/skills/geo-sleuth/references/clues/global.md",
+      "license": "MIT (repository); clue summaries paraphrased with attribution. Any separately sourced datasets retain their own licences.",
+      "source_type": "community_reference",
+      "repository": "https://github.com/Oldcircle/geo-sleuth",
+      "retrieved": "2026-11-20"
+    },
+    "counterexamples": [
+      "新建公寓可能采用平屋顶或灰色金属屋顶",
+      "单栋建筑不能代表整个区域"
+    ],
+    "conditions": [
+      "只作为区域统计线索，不对单栋建筑作判断。"
+    ],
+    "tags": [
+      "roof color",
+      "terracotta roof",
+      "屋顶颜色",
+      "红瓦",
+      "灰色坡屋顶"
+    ],
+    "aliases": [
+      "roof color",
+      "terracotta roof",
+      "屋顶颜色",
+      "红瓦",
+      "灰色坡屋顶"
+    ],
+    "visual_indicators": [
+      "roof color",
+      "terracotta roof",
+      "屋顶颜色",
+      "红瓦",
+      "灰色坡屋顶"
+    ],
+    "method": "geo-sleuth global clue framework; translated and paraphrased for Neko Geo Companion",
+    "geo_sleuth_ref": "skills/geo-sleuth/references/clues/global.md"
+  },
+  {
+    "id": "gs_arch_form",
+    "scope": "global",
+    "category": "architecture",
+    "feature": "建筑拱门形态",
+    "description": "观察门窗拱形是圆拱还是尖拱，以及是否存在双联拱窗；可辅助判断建筑类型并生成进一步搜索词。",
+    "strength": "weak",
+    "reliability": "weak",
+    "review_status": "community_reference",
+    "source": {
+      "name": "Oldcircle/geo-sleuth — references/clues/global.md",
+      "url": "https://github.com/Oldcircle/geo-sleuth/blob/main/skills/geo-sleuth/references/clues/global.md",
+      "license": "MIT (repository); clue summaries paraphrased with attribution. Any separately sourced datasets retain their own licences.",
+      "source_type": "community_reference",
+      "repository": "https://github.com/Oldcircle/geo-sleuth",
+      "retrieved": "2026-11-20"
+    },
+    "counterexamples": [
+      "历史风格复制建筑很多",
+      "影视布景或仿古街区可能造成误判"
+    ],
+    "conditions": [
+      "建筑风格不是国家专属证据，需与街道和其他线索交叉验证。"
+    ],
+    "tags": [
+      "round arch",
+      "pointed arch",
+      "Gothic",
+      "Romanesque",
+      "圆拱",
+      "尖拱"
+    ],
+    "aliases": [
+      "round arch",
+      "pointed arch",
+      "Gothic",
+      "Romanesque",
+      "圆拱",
+      "尖拱"
+    ],
+    "visual_indicators": [
+      "round arch",
+      "pointed arch",
+      "Gothic",
+      "Romanesque",
+      "圆拱",
+      "尖拱"
+    ],
+    "method": "geo-sleuth global clue framework; translated and paraphrased for Neko Geo Companion",
+    "geo_sleuth_ref": "skills/geo-sleuth/references/clues/global.md"
+  },
+  {
+    "id": "gs_streetlight",
+    "scope": "global",
+    "category": "infrastructure",
+    "feature": "区域统一路灯样式",
+    "description": "观察同一区域路灯杆颜色、灯头形状是否高度统一；这种一致性可能反映市政统一采购。",
+    "strength": "weak",
+    "reliability": "weak",
+    "review_status": "community_reference",
+    "source": {
+      "name": "Oldcircle/geo-sleuth — references/clues/global.md",
+      "url": "https://github.com/Oldcircle/geo-sleuth/blob/main/skills/geo-sleuth/references/clues/global.md",
+      "license": "MIT (repository); clue summaries paraphrased with attribution. Any separately sourced datasets retain their own licences.",
+      "source_type": "community_reference",
+      "repository": "https://github.com/Oldcircle/geo-sleuth",
+      "retrieved": "2026-11-20"
+    },
+    "counterexamples": [
+      "同一制造商的灯具可能销售到多个城市"
+    ],
+    "conditions": [
+      "适合在候选城镇之间做交叉核验，不适合单独发现国家。"
+    ],
+    "tags": [
+      "streetlight",
+      "lamp post",
+      "路灯",
+      "灯杆"
+    ],
+    "aliases": [
+      "streetlight",
+      "lamp post",
+      "路灯",
+      "灯杆"
+    ],
+    "visual_indicators": [
+      "streetlight",
+      "lamp post",
+      "路灯",
+      "灯杆"
+    ],
+    "method": "geo-sleuth global clue framework; translated and paraphrased for Neko Geo Companion",
+    "geo_sleuth_ref": "skills/geo-sleuth/references/clues/global.md"
+  },
+  {
+    "id": "gs_sinhala_script",
+    "scope": "global",
+    "category": "signage",
+    "feature": "僧伽罗文字官方标识",
+    "description": "在道路、街名或政府标志上识别僧伽罗文字；与泰米尔语、英语共同出现时可提供进一步线索。",
+    "strength": "medium",
+    "reliability": "medium",
+    "review_status": "community_reference",
+    "source": {
+      "name": "Oldcircle/geo-sleuth — references/clues/global.md",
+      "url": "https://github.com/Oldcircle/geo-sleuth/blob/main/skills/geo-sleuth/references/clues/global.md",
+      "license": "MIT (repository); clue summaries paraphrased with attribution. Any separately sourced datasets retain their own licences.",
+      "source_type": "community_reference",
+      "repository": "https://github.com/Oldcircle/geo-sleuth",
+      "retrieved": "2026-11-20"
+    },
+    "counterexamples": [
+      "海外寺庙、商店或使馆也可能出现僧伽罗文字",
+      "低分辨率下马拉雅拉姆文可能相似",
+      "只有泰米尔语和英语不足以区分斯里兰卡与印度泰米尔纳德邦"
+    ],
+    "conditions": [
+      "需要检查文字形态和标志的官方属性；缺少僧伽罗文不能排除斯里兰卡。"
+    ],
+    "tags": [
+      "Sinhala script",
+      "Sri Lanka",
+      "僧伽罗文",
+      "斯里兰卡"
+    ],
+    "aliases": [
+      "Sinhala script",
+      "Sri Lanka",
+      "僧伽罗文",
+      "斯里兰卡"
+    ],
+    "visual_indicators": [
+      "Sinhala script",
+      "Sri Lanka",
+      "僧伽罗文",
+      "斯里兰卡"
+    ],
+    "method": "geo-sleuth global clue framework; translated and paraphrased for Neko Geo Companion",
+    "geo_sleuth_ref": "skills/geo-sleuth/references/clues/global.md"
+  },
+  {
+    "id": "gs_uzbek_letters",
+    "scope": "global",
+    "category": "signage",
+    "feature": "乌兹别克语字母组合",
+    "description": "官方标识中的拉丁字母 oʻ、gʻ，或西里尔字母 Ў 与 Қ、Ғ、Ҳ 的组合，可形成较有辨识度的语言线索。",
+    "strength": "strong",
+    "reliability": "strong",
+    "review_status": "community_reference",
+    "source": {
+      "name": "Oldcircle/geo-sleuth — references/clues/global.md",
+      "url": "https://github.com/Oldcircle/geo-sleuth/blob/main/skills/geo-sleuth/references/clues/global.md",
+      "license": "MIT (repository); clue summaries paraphrased with attribution. Any separately sourced datasets retain their own licences.",
+      "source_type": "community_reference",
+      "repository": "https://github.com/Oldcircle/geo-sleuth",
+      "retrieved": "2026-11-20"
+    },
+    "counterexamples": [
+      "乌兹别克语族群分布在邻国",
+      "单独出现某个字母可能与其他语言重叠",
+      "拼写改革会改变未来标识的字母形态"
+    ],
+    "conditions": [
+      "必须观察成组字母或完整词，不凭单字符判定。"
+    ],
+    "tags": [
+      "Uzbek alphabet",
+      "Oʻzbekiston",
+      "Ў Қ Ғ Ҳ",
+      "乌兹别克语"
+    ],
+    "aliases": [
+      "Uzbek alphabet",
+      "Oʻzbekiston",
+      "Ў Қ Ғ Ҳ",
+      "乌兹别克语"
+    ],
+    "visual_indicators": [
+      "Uzbek alphabet",
+      "Oʻzbekiston",
+      "Ў Қ Ғ Ҳ",
+      "乌兹别克语"
+    ],
+    "method": "geo-sleuth global clue framework; translated and paraphrased for Neko Geo Companion",
+    "geo_sleuth_ref": "skills/geo-sleuth/references/clues/global.md"
+  }
+]

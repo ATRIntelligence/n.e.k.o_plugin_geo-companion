@@ -1,0 +1,10 @@
+{
+  "plugin.name": "Neko Geo Companion",
+  "plugin.description": "A Tuxun and GeoGuessr companion that captures the active game window, sends frames to N.E.K.O.'s configured multimodal model, and provides an auditable multilingual geographic clue knowledge base, source-aware retrieval, a round evidence ledger, and an evidence relationship graph.",
+  "entry.geo_capture_now.name": "Analyze current game frame",
+  "entry.geo_capture_now.description": "Capture the best-matching Tuxun or GeoGuessr window (even when it sits in the background) and force a deep analysis, regardless of automatic change detection.",
+  "entry.geo_new_round.name": "Start a new Geo round",
+  "entry.geo_new_round.description": "Manually clear current-round evidence and start a new Tuxun or GeoGuessr round.",
+  "entry.geo_set_capture.name": "Enable or disable automatic capture",
+  "entry.geo_set_capture.description": "Explicitly enable or disable automatic game-window capture. Capture is off by default."
+}

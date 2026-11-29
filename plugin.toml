@@ -1,0 +1,39 @@
+[plugin]
+id = "neko_geo_companion"
+name = "Neko Geo Companion"
+type = "plugin"
+version = "0.5.2-tool-optimization"
+description = "A Tuxun and GeoGuessr companion that captures the active game window, sends frames to N.E.K.O.'s configured multimodal model, and provides an auditable, multilingual geographic clue knowledge base, source-aware retrieval, and a provenance-aware evidence relationship graph with batched clue capture and fast/deep analysis modes."
+short_description = "Play Tuxun and GeoGuessr together with your N.E.K.O. character."
+keywords = ["GeoGuessr", "Tuxun", "图寻", "geolocation", "street view", "地理识别", "图寻助手"]
+entry = "plugin.plugins.neko_geo_companion:NekoGeoCompanion"
+
+[plugin.author]
+name = "Neko Geo Companion contributors"
+
+[plugin.sdk]
+recommended = ">=0.1.0,<0.2.0"
+supported = ">=0.1.0,<0.3.0"
+
+[plugin.store]
+enabled = false
+
+[plugin_runtime]
+enabled = true
+auto_start = false
+startup_failure = "warn"
+
+[plugin.i18n]
+default_locale = "zh-CN"
+locales_dir = "i18n"
+
+[geo]
+capture_enabled = false
+analysis_interval_seconds = 25
+state_confirmation_interval_seconds = 10
+min_scene_change = 0.18
+capture_only_when_game_is_foreground = true
+window_title_keywords = ["GeoGuessr", "图寻", "Tuxun"]
+max_image_bytes = 8388608
+respond_after_capture = true
+save_screenshots = false

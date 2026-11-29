@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Neko Geo Companion knowledge record",
+  "type": "object",
+  "required": [
+    "id",
+    "scope",
+    "category",
+    "feature",
+    "description",
+    "strength",
+    "review_status",
+    "source",
+    "counterexamples"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable unique identifier."
+    },
+    "scope": {
+      "enum": [
+        "global",
+        "country"
+      ]
+    },
+    "country_code": {
+      "type": "string",
+      "description": "ISO 3166-1 alpha-2 for country-scoped records."
+    },
+    "country_names": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "category": {
+      "type": "string"
+    },
+    "feature": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "visual_indicators": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "strength": {
+      "enum": [
+        "strong",
+        "medium",
+        "weak",
+        "methodology"
+      ]
+    },
+    "review_status": {
+      "enum": [
+        "verified",
+        "reviewed",
+        "methodology",
+        "provisional",
+        "needs_review"
+      ]
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "counterexamples": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "limitations": {
+      "type": "string"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "name",
+        "url",
+        "license",
+        "source_type"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "source_type": {
+          "enum": [
+            "official",
+            "government",
+            "primary_source",
+            "authoritative",
+            "standards_body",
+            "community_reference",
+            "derived_dataset",
+            "project_authored"
+          ]
+        },
+        "publisher": {
+          "type": "string"
+        },
+        "accessed_at": {
+          "type": "string"
+        },
+        "source_notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
